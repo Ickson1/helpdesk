@@ -1,0 +1,723 @@
+/* style.css - Versão Limpa e Profissional (Ajustada) */
+
+/* Reset Básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); } /* Deslocamento sutil */
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+}
+
+:root {
+    --primary-color: #007bff; /* Azul Institucional (Neutro) */
+    --secondary-color: #4a4a4a; /* Cinza Escuro para Texto */
+    --background-light: #f8f9fa; /* Fundo muito claro */
+    --background-white: #ffffff; /* Fundo principal branco */
+    --border-color: #dee2e6; /* Cor de borda suave */
+    --success-color: #28a745; /* Verde Suave */
+    --warning-color: #ffc107; /* Amarelo Suave */
+    --error-color: #dc3545; /* Vermelho Suave */
+    
+    /* Cores de Prioridade */
+    --priority-low-color: #28a745; /* Verde para Baixa (Reutiliza Success) */
+    --priority-medium-color: #ffc107; /* Amarelo para Média (Reutiliza Warning) */
+    --priority-high-color: #dc3545; /* Vermelho para Alta (Reutiliza Error) */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: var(--background-light);
+    color: #343a40;
+    padding-top: 80px; /* Espaço para o header fixo */
+}
+
+/* Header e Navegação */
+header {
+    background-color: var(--background-white);
+    color: var(--primary-color);
+    padding: 1rem 2rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between; /* Distribui o espaço entre os itens */
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.logo-placeholder {
+    flex-basis: 33%; /* Ocupa 1/3 do espaço */
+    text-align: left;
+}
+
+.logo-placeholder img {
+    max-height: 40px; /* Altura máxima para a logo */
+    width: auto;
+    vertical-align: middle;
+}
+
+header h1 {
+    flex-basis: 33%; /* Ocupa 1/3 do espaço */
+    text-align: center; /* Centraliza o título */
+    font-size: 1.8em;
+    color: var(--primary-color);
+    font-weight: 700;
+    margin: 0; /* Remove margens desnecessárias */
+}
+
+nav {
+    flex-basis: 33%; /* Ocupa 1/3 do espaço */
+    text-align: right; /* Alinha a navegação à direita */
+}
+
+nav a {
+    color: var(--secondary-color);
+    text-decoration: none;
+    margin-left: 20px;
+    padding: 8px 15px;
+    border-radius: 5px;
+    transition: color 0.3s, background-color 0.3s;
+}
+
+nav a:hover {
+    color: var(--primary-color);
+    background-color: rgba(0, 123, 255, 0.05); /* Cor primária com transparência */
+}
+
+/* Main Content */
+main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--background-white);
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.07);
+}
+
+h2 {
+    color: var(--primary-color);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+    font-weight: 600; /* Mantido forte */
+}
+
+/* Formulário (index.html) */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+}
+
+input[type="text"],
+input[type="email"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 1em;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Cor primária com transparência */
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+button[type="submit"] {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+button[type="submit"]:hover {
+    background-color: #0056b3; /* Tom mais escuro do azul */
+}
+
+/* Mensagens de Status */
+#message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+.success {
+    background-color: #d4edda;
+    color: var(--success-color);
+    border: 1px solid #c3e6cb;
+}
+
+.error {
+    background-color: #f8d7da;
+    color: var(--error-color);
+    border: 1px solid #f5c6cb;
+}
+
+/* Listagem de Chamados (chamados.html) */
+.chamados-list {
+    display: grid;
+    gap: 20px;
+}
+
+.chamado-card {
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color); /* Cor de destaque padrão */
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s;
+    animation: fadeIn 0.5s ease-out both; /* Animação de entrada mais rápida e sutil */
+}
+
+.chamado-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra suave no hover */
+    transform: translateY(-2px); /* Efeito de "levantar" sutil */
+    transition: all 0.3s ease-in-out; /* Transição suave */
+}
+
+.card-header {
+    display: flex; /* Volta a usar flexbox para alinhar título e status */
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border-color); /* Restaura a linha divisória */
+}
+
+.card-header h3 {
+    font-size: 1.2em;
+    color: #343a40;
+    margin-right: 15px;
+    font-weight: 700;
+}
+
+/* Garante que o status seja exibido */
+.card-header .status {
+    display: inline-block; /* Garante a exibição */
+    margin-top: 0; /* Remove margem desnecessária */
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--secondary-color); /* Texto escuro */
+    background-color: var(--border-color); /* Fundo neutro */
+    border: 1px solid var(--border-color);
+}
+
+.chamado-card p {
+    margin-bottom: 5px;
+    color: #495057;
+    font-size: 0.95em;
+}
+
+.chamado-card strong {
+    color: #343a40;
+    font-weight: 600;
+}
+
+.chamado-card .descricao {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #e9ecef; /* Linha divisória mais clara */
+    white-space: pre-wrap;
+    word-break: break-all; /* Quebra em qualquer ponto */
+    overflow-wrap: break-word; /* Padrão moderno */
+    color: #495057;
+}
+
+.chamado-card p {
+    word-break: break-all;
+    overflow-wrap: break-word;
+}
+
+/* Estilos para Avaliação */
+.avaliacao-info, .avaliacao-form-container {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+}
+
+.avaliacao-info h4, .avaliacao-form-container h4 {
+    font-size: 1.1em;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+}
+
+.avaliacao-form .form-group-inline {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.avaliacao-form .form-group-inline label {
+    margin-right: 10px;
+    font-weight: normal;
+}
+
+.avaliacao-form select {
+    width: auto;
+    padding: 5px 10px;
+}
+
+.avaliacao-form textarea {
+    min-height: 60px;
+}
+
+.avaliacao-form button[type="submit"] {
+    padding: 8px 15px;
+    font-size: 0.9em;
+    font-weight: 500;
+    background-color: var(--success-color);
+}
+
+.avaliacao-form-container button[type="submit"] {
+    padding: 8px 15px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+}
+
+.avaliacao-form-container button[type="submit"]:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+}
+
+.avaliacao-form-container button[type="submit"]:active {
+    transform: translateY(1px); /* Efeito de "pressionar" */
+    box-shadow: 0 1px 2px rgba(0, 123, 255, 0.3);
+}
+
+.form-group button[type="submit"]:active {
+    transform: translateY(1px); /* Efeito de "pressionar" */
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.data-avaliacao {
+    font-size: 0.85em;
+    color: var(--secondary-color);
+    margin-top: 5px;
+}
+
+/* Estilos de Prioridade - Apenas a borda esquerda */
+.chamado-card.chamado-card.prioridade-baixa { /* Especificidade (0, 3, 0) */
+    border-left-color: var(--priority-low-color);
+    /* background-color: removido para manter o card branco */
+}
+
+.chamado-card.chamado-card.prioridade-media { /* Especificidade (0, 3, 0) */
+    border-left-color: var(--priority-medium-color);
+    /* background-color: removido para manter o card branco */
+}
+
+.chamado-card.chamado-card.prioridade-alta { /* Especificidade (0, 3, 0) */
+    border-left-color: var(--priority-high-color);
+    /* background-color: removido para manter o card branco */
+}
+
+
+
+/* Estilos para o Mini-Card de Status
+/* Status Aberto */
+.card-header .status-aberto {
+    background-color: var(--primary-color); /* Azul */
+    color: white;
+}
+
+/* Status Em Andamento */
+.card-header .status-em-andamento {
+    background-color: var(--warning-color); /* Amarelo */
+    color: #343a40; /* Texto escuro para contraste */
+}
+
+/* Status Fechado */
+.card-header .status-fechado {
+    background-color: var(--success-color); /* Verde */
+    color: white;
+}
+
+
+.no-chamados {
+    text-align: center;
+    padding: 30px;
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    border-radius: 5px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    color: var(--secondary-color);
+    font-size: 0.9em;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Estilos para o Status de Autenticação no Header */
+.auth-status {
+    display: flex;
+    align-items: center;
+    font-size: 0.9em;
+    color: var(--secondary-color);
+    margin-left: 20px;
+}
+
+.auth-status span {
+    margin-right: 10px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.login-link, .logout-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    padding: 8px 15px; /* Aumentando o padding */
+    border: 2px solid var(--primary-color); /* Borda mais grossa */
+    border-radius: 5px;
+    transition: all 0.3s ease-in-out; /* Transição mais abrangente */
+    font-weight: 600;
+}
+
+.login-link:hover, .logout-link:hover {
+    background-color: var(--primary-color);
+    color: white;
+    transform: scale(1.05); /* Efeito de zoom sutil */
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+}
+
+/* Estilos para a Página de Login (Moderno e Focado) */
+.login-main {
+    max-width: 400px;
+    margin: 10vh auto; /* Centraliza verticalmente de forma mais dinâmica */
+    padding: 40px;
+    text-align: center;
+    background-color: var(--background-white);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra mais suave */
+    border-top: 5px solid var(--primary-color); /* Destaque de cor */
+    animation: fadeIn 0.8s ease-out; /* Animação de entrada */
+}
+
+.login-main h2 {
+    color: #343a40; /* Título mais escuro */
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 30px;
+    font-weight: 600;
+    font-size: 1.8em;
+}
+
+.login-form {
+    margin-top: 0;
+}
+
+.login-form .form-group {
+    text-align: left;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    width: 100%; /* Garante que o campo de senha tenha a mesma largura */
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.login-form input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.login-form button[type="submit"] {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    font-size: 1.1em;
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: 5px;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+}
+
+.login-form button[type="submit"]:hover {
+    background-color: #0056b3; /* Tom mais escuro do azul */
+    transform: translateY(-1px); /* Efeito de leve levantamento */
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+}
+
+.login-form button[type="submit"]:active {
+    transform: translateY(0); /* Efeito de "pressionar" */
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+/* Estilos para o formulário de fechar chamado (Admin) */
+.fechar-form-container {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+}
+
+.fechar-form-container h4 {
+    font-size: 1.1em;
+    color: var(--error-color); /* Destaque para ação de fechar */
+    margin-bottom: 10px;
+}
+
+.fechar-form-container .btn-fechar {
+    background-color: var(--error-color);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease-in-out;
+}
+
+.btn-mudar-status {
+    background-color: var(--warning-color);
+    color: var(--secondary-color); /* Texto escuro para contraste no amarelo */
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease-in-out;
+    margin-top: 10px;
+}
+
+.btn-mudar-status:hover {
+    background-color: #e0a800; /* Tom mais escuro do amarelo */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+.fechar-form-container .btn-fechar:hover {
+    background-color: #c82333; /* Tom mais escuro do vermelho */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+.fechar-form-container .btn-fechar:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(220, 53, 69, 0.3);
+}
+
+/* Estilos para a Solução */
+.solucao-info {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    background-color: #e8f5e9; /* Fundo suave para a solução */
+    border: 1px solid var(--success-color);
+}
+
+.solucao-info h4 {
+    color: var(--success-color);
+    font-size: 1em;
+    margin-bottom: 5px;
+}
+
+.solucao-info p {
+    font-size: 0.95em;
+    color: #388e3c;
+}
+
+.data-fechamento {
+    font-size: 0.85em;
+    color: #66bb6a;
+    margin-top: 5px;
+}
+
+/* Estilos para a Notificação de Novo Chamado */
+.notification-box {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    background-color: #fff3cd; /* Amarelo suave */
+    color: #856404;
+    border: 1px solid #ffeeba;
+    font-weight: 600;
+    text-align: center;
+    animation: pulse 1s infinite; /* Animação de pulso para chamar atenção */
+}
+
+.notification-box p {
+    margin: 0;
+    color: #856404;
+}
+
+/* Estilos para a informação do avaliador */
+.avaliador-info {
+    font-size: 0.85em;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    header {
+        padding: 1rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .logo-placeholder, header h1, nav {
+        flex-basis: auto;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    nav a {
+        margin: 0 5px;
+    }
+
+    main {
+        padding: 1rem;
+        margin: 1rem auto;
+    }
+
+    .auth-status {
+        margin-left: 0;
+        margin-top: 10px;
+        justify-content: center;
+    }
+}
+
+/* --- Estilos para Filtros --- */
+.filter-controls {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: var(--background-white); /* Fundo branco para maior contraste */
+    border: 1px solid var(--border-color); /* Adiciona uma borda sutil */
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.filter-form {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+@media (min-width: 769px) {
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* 3 colunas para filtros */
+        gap: 20px;
+        align-items: flex-end;
+    }
+    
+    .filter-form .form-group {
+        margin-bottom: 0; /* Remove margem para alinhar melhor no grid */
+    }
+}
+
+.filter-form .form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-form label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.filter-form select {
+    padding: 10px 12px; /* Aumenta o padding */
+    border: 1px solid var(--border-color); /* Usa a cor de borda padrão */
+    border-radius: 5px; /* Arredondamento um pouco maior */
+    background-color: var(--background-white);
+    min-width: 160px; /* Aumenta um pouco a largura mínima */
+    font-size: 1em;
+    color: var(--secondary-color);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    appearance: none; /* Remove o estilo padrão do sistema operacional */
+    background-image: url;
+}
+
+@media (max-width: 600px) {
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+}
+
+/* --- Ajuste de Layout para Formulários (index.html) --- */
+@media (min-width: 769px) {
+    .form-group-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Garante que a descrição e o botão ocupem a largura total */
+    .form-group-full {
+        grid-column: 1 / -1;
+    }
+}

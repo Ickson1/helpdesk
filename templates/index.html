@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk Tráfego - Abrir Chamado</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20251113">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-placeholder">
+                <img src="{{ url_for('static', filename='img/Ativo 7@4x.png') }}" alt="Logo HelpDesk Tráfego">
+            </div>
+            <h1>HelpDesk Tráfego</h1>
+            <nav>
+                <a href="{{ url_for('home') }}">Abrir Chamado</a>
+                <a href="{{ url_for('list_chamados') }}">Ver Chamados</a>
+            </nav>
+            <div class="auth-status">
+                <span>Olá, {{ session.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="logout-link">Sair</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h2>Abrir Novo Chamado</h2>
+        
+        <div id="message" class="hidden"></div>
+
+        <form id="chamado-form">
+            <div class="form-group-grid">
+                <div class="form-group">
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" name="nome" value="{{ session.username }}" readonly required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" value="{{ session.username }}@geap.org.br" readonly required>
+                </div>
+                <div class="form-group">
+                    <label for="departamento">Solicitação:</label>
+                    <select id="departamento" name="departamento" required>
+                        <option value="" disabled selected>Selecione a Solicitação</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Acessos">Acessos</option>
+                        <option value="Outros">Outros</option>
+                        <option value="Log">Analise de Log</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prioridade">Prioridade:</label>
+                    <select id="prioridade" name="prioridade" required>
+                        <option value="" disabled selected>Selecione a Prioridade</option>
+                        <option value="Baixa">Baixa</option>
+                        <option value="Média">Média</option>
+                        <option value="Alta">Alta</option>
+                    </select>
+                </div>
+                <div class="form-group form-group-full">
+                    <label for="titulo">Título do Chamado:</label>
+                    <input type="text" id="titulo" name="titulo" required>
+                </div>
+                <div class="form-group form-group-full">
+                    <label for="descricao">Descrição Detalhada:</label>
+                    <textarea id="descricao" name="descricao" required></textarea>
+                </div>
+            </div>
+            
+            <button type="submit" class="form-group-full">Registrar Chamado</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 HelpDesk Tráfego</p>
+    </footer>
+
+    <script>
+        document.getElementById('chamado-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            const messageBox = document.getElementById('message');
+            messageBox.classList.add('hidden');
+            messageBox.classList.remove('success', 'error');
+
+            try {
+                const response = await fetch('/api/chamados', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageBox.textContent = result.message + ' ID: ' + result.chamado.id;
+                    messageBox.classList.add('success');
+                    form.reset();
+                    document.getElementById('nome').value = '{{ session.username }}'; // Mantém o nome do usuário logado
+                    document.getElementById('email').value = '{{ session.username }}@geap.org.br'; // Mantém o email do usuário logado
+                } else {
+                    messageBox.textContent = 'Erro: ' + result.message;
+                    messageBox.classList.add('error');
+                }
+            } catch (error) {
+                messageBox.textContent = 'Erro de conexão com o servidor.';
+                messageBox.classList.add('error');
+            } finally {
+                messageBox.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

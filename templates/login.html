@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk Tráfego - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20251113">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-placeholder">
+                <!-- Substitua 'logo.png' pelo nome do seu arquivo de logo na pasta static/ -->
+                <img src="{{ url_for('static', filename='img/Ativo 7@4x.png') }}" alt="Logo HelpDesk Tráfego">
+            </div>
+            <h1>HelpDesk Tráfego</h1>
+            <nav>
+                <a href="/">Abrir Chamado</a>
+                <a href="/chamados">Ver Chamados</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="login-main">
+        <h2>Acesso ao Sistema</h2>
+        
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="login-form">
+            <div class="form-group">
+                <label for="username">Usuário:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Senha:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit">Entrar</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 HelpDesk Tráfego</p>
+    </footer>
+</body>
+</html>

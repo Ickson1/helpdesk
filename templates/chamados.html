@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk Tráfego - Chamados Registrados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20251113">
+    <style>
+        #live-alert {
+            display: none;
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            z-index: 9999;
+            cursor: pointer;
+            animation: slideIn 0.5s ease-out;
+            border: 2px solid white;
+            max-width: 300px;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .responsavel-tag {
+            background-color: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #495057;
+            display: inline-block;
+            margin-top: 5px;
+            border: 1px solid #ced4da;
+        }
+        .msg-bloqueio {
+            color: #dc3545;
+            font-size: 0.85em;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        /* Estilos para Acompanhamentos */
+        .acompanhamentos-section {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #17a2b8;
+            border-radius: 4px;
+        }
+        .acompanhamentos-section h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1em;
+            color: #17a2b8;
+        }
+        .acompanhamento-item {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.9em;
+        }
+        .acompanhamento-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .acompanhamento-meta {
+            font-weight: bold;
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+        .btn-acompanhamento {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+        .btn-acompanhamento:hover {
+            background-color: #138496;
+        }
+    </style>
+</head>
+<body>
+    <div id="live-alert" onclick="window.location.reload()">
+        <strong>🔔 NOVO CHAMADO!</strong><br>
+        <span id="alert-text"></span>
+        <br><small style="text-decoration: underline;">Clique aqui para atualizar a lista</small>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-placeholder">
+                <img src="{{ url_for('static', filename='img/Ativo 7@4x.png') }}" alt="Logo HelpDesk Tráfego">
+            </div>
+            <h1>HelpDesk Tráfego</h1>
+            <nav>
+                <a href="{{ url_for('home') }}">Abrir Chamado</a>
+                <a href="{{ url_for('list_chamados') }}">Ver Chamados</a>
+            </nav>
+            <div class="auth-status">
+                <span>Olá, {{ session.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="logout-link">Sair</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h2>Chamados Registrados</h2>
+
+        <div class="filter-controls">
+            <form method="GET" action="{{ url_for('list_chamados') }}" class="filter-form">
+                <div class="form-group">
+                    <label for="status">Filtrar por Status:</label>
+                    <select id="status" name="status" onchange="this.form.submit()">
+                        <option value="Todos" {% if status_filter == 'Todos' %}selected{% endif %}>Todos</option>
+                        <option value="Aberto" {% if status_filter == 'Aberto' %}selected{% endif %}>Aberto</option>
+                        <option value="Em Andamento" {% if status_filter == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
+                        <option value="Fechado" {% if status_filter == 'Fechado' %}selected{% endif %}>Fechado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="departamento">Filtrar por Solicitação:</label>
+                    <select id="departamento" name="departamento" onchange="this.form.submit()">
+                        <option value="Todos" {% if departamento_filter == 'Todos' %}selected{% endif %}>Todos</option>
+                        <option value="Manutenção" {% if departamento_filter == 'Manutenção' %}selected{% endif %}>Manutenção</option>
+                        <option value="Acessos" {% if departamento_filter == 'Acessos' %}selected{% endif %}>Acessos</option>
+                        <option value="Outros" {% if departamento_filter == 'Outros' %}selected{% endif %}>Outros</option>
+                        <option value="Log" {% if departamento_filter == 'Log' %}selected{% endif %}>Analise de Log</option>
+                    </select>
+                </div>
+                <!-- Filtro por Solicitante -->
+                <div class="form-group">
+                    <label for="solicitante">Filtrar por Solicitante:</label>
+                    <select id="solicitante" name="solicitante" onchange="this.form.submit()">
+                        <option value="Todos" {% if solicitante_filter == 'Todos' %}selected{% endif %}>Todos</option>
+                        {% for s in solicitantes_unicos %}
+                            <option value="{{ s }}" {% if solicitante_filter == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Novo Filtro por Responsável (Apenas para Admins) -->
+                {% if session.is_admin %}
+                <div class="form-group">
+                    <label for="responsavel">Filtrar por Responsável:</label>
+                    <select id="responsavel" name="responsavel" onchange="this.form.submit()">
+                        <option value="Todos" {% if responsavel_filter == 'Todos' %}selected{% endif %}>Todos</option>
+                        <option value="Nenhum" {% if responsavel_filter == 'Nenhum' %}selected{% endif %}>Sem Responsável</option>
+                        {% for r in responsaveis_unicos %}
+                            <option value="{{ r }}" {% if responsavel_filter == r %}selected{% endif %}>{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if chamados %}
+        <div class="chamados-list">
+                {% for chamado in chamados %}
+        <div class="chamado-card status-{{ chamado.status | lower | replace(' ', '-') }} prioridade-{{ chamado.prioridade | lower | replace('á','a') | replace('é','e') }}">
+                <div class="card-header">
+                    <h3>#{{ chamado.id }} - {{ chamado.titulo }}</h3>
+                    <span class="status">{{ chamado.status }}</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Solicitante:</strong> {{ chamado.nome }} ({{ chamado.email }})</p>
+                    <p><strong>Solicitação:</strong> {{ chamado.departamento }}</p>
+                    <p><strong>Data:</strong> {{ chamado.data }}</p>
+                    
+                    {% if chamado.responsavel %}
+                        <div class="responsavel-tag">
+                            <strong>Responsável:</strong> {{ chamado.responsavel }}
+                        </div>
+                    {% endif %}
+
+                    <hr>
+                    <p><strong>Prioridade:</strong> {{ chamado.prioridade }}</p>
+                    <p><strong>Descrição:</strong> {{ chamado.descricao }}</p>
+
+                    <!-- Seção de Acompanhamentos -->
+                    {% if chamado.acompanhamentos %}
+                        <div class="acompanhamentos-section">
+                            <h4>Acompanhamentos:</h4>
+                            {% for item in chamado.acompanhamentos %}
+                                <div class="acompanhamento-item">
+                                    <div class="acompanhamento-meta">[{{ item.data }}] {{ item.autor }}:</div>
+                                    <div class="acompanhamento-texto">{{ item.mensagem }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if chamado.status == 'Fechado' and chamado.solucao %}
+                        <div class="solucao-info">
+                            <h4>Solução Registrada:</h4>
+                            <p>{{ chamado.solucao }}</p>
+                            <p class="data-fechamento">Fechado em: {{ chamado.data_fechamento }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Botão Mudar para Em Andamento -->
+                    {% if session.is_admin and chamado.status == 'Aberto' %}
+                        <div class="admin-actions">
+                            <button class="btn-mudar-status" data-chamado-id="{{ chamado.id }}" data-novo-status="Em Andamento">Assumir Chamado</button>
+                        </div>
+                    {% endif %}
+
+                    <!-- Ações de Acompanhamento e Fechamento (Restrito ao Responsável ou Admin) -->
+                    {% if session.is_admin and chamado.status == 'Em Andamento' %}
+                        {% if chamado.responsavel == session.username %}
+                            <div class="admin-actions" style="margin-top: 15px;">
+                                <button onclick="abrirModalAcompanhamento({{ chamado.id }})" class="btn-acompanhamento">Adicionar Acompanhamento</button>
+                            </div>
+
+                            <div class="fechar-form-container" style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                                <h4>Registrar Solução e Fechar Chamado:</h4>
+                                <form class="fechar-form" data-chamado-id="{{ chamado.id }}">
+                                    <div class="form-group">
+                                        <label for="solucao-{{ chamado.id }}">Solução:</label>
+                                        <textarea id="solucao-{{ chamado.id }}" name="solucao" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn-fechar">Fechar Chamado</button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <p class="msg-bloqueio">Apenas o responsável ({{ chamado.responsavel }}) pode gerenciar este chamado.</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+        {% else %}
+            <p class="no-chamados">Nenhum chamado registrado ainda.</p>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 HelpDesk Tráfego</p>
+    </footer>
+
+    <script>
+        // Função para adicionar acompanhamento
+        function abrirModalAcompanhamento(id) {
+            const mensagem = prompt("Digite a mensagem de acompanhamento para o usuário:");
+            if (mensagem && mensagem.trim() !== "") {
+                fetch('/api/adicionar_acompanhamento', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chamado_id: id, mensagem: mensagem })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert("Erro: " + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert("Erro ao enviar acompanhamento.");
+                });
+            }
+        }
+
+        document.querySelectorAll('.fechar-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const chamadoId = this.dataset.chamadoId;
+                const solucao = this.querySelector('textarea[name="solucao"]').value;
+                const response = await fetch('/api/fechar_chamado', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chamado_id: parseInt(chamadoId), solucao: solucao })
+                });
+                const result = await response.json();
+                if (result.success) { alert('Chamado fechado com sucesso!'); window.location.reload(); }
+                else { alert('Erro: ' + result.message); }
+            });
+        });
+
+        document.querySelectorAll('.btn-mudar-status').forEach(button => {
+            button.addEventListener('click', async function(e) {
+                e.preventDefault();
+                const chamadoId = parseInt(this.dataset.chamadoId);
+                const novoStatus = this.dataset.novoStatus;
+                const response = await fetch('/api/mudar_status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chamado_id: chamadoId, novo_status: novoStatus })
+                });
+                const result = await response.json();
+                if (result.success) { alert(result.message); window.location.reload(); }
+                else { alert('Erro: ' + result.message); }
+            });
+        });
+    </script>
+
+    <script>
+    {% if session.is_admin %}
+        if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+            Notification.requestPermission();
+        }
+        const eventSource = new EventSource("/stream");
+        eventSource.onmessage = function(event) {
+            if (event.data.trim() === "") return;
+            try {
+                const chamado = JSON.parse(event.data);
+                if (Notification.permission === "granted") {
+                    new Notification(`Novo Chamado #${chamado.id}`, {
+                        body: `${chamado.nome} abriu: "${chamado.titulo}"`,
+                        icon: "/static/img/Ativo 7@4x.png"
+                    });
+                }
+                const alertBox = document.getElementById('live-alert');
+                const alertText = document.getElementById('alert-text');
+                alertText.innerText = `#${chamado.id} de ${chamado.nome}`;
+                alertBox.style.display = 'block';
+            } catch (e) { console.error("Erro SSE:", e); }
+        };
+    {% endif %}
+    </script>
+</body>
+</html>
